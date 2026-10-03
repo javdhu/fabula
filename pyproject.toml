@@ -1,0 +1,16 @@
+[project]
+name = "fabula"
+version = "0.0.1"
+description = "A story synthesizer: score a film, read it with a viewer model, see the curves."
+requires-python = ">=3.12"
+dependencies = ["matplotlib>=3.9"]
+
+[project.scripts]
+fabula = "fabula.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
