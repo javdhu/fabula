@@ -50,3 +50,10 @@ like Comisky & Bryant's low-odds peak is the M5 calibration question.
 Story clock vs screen clock (deadlines are in screen seconds); character-specific priors;
 event segmentation (Zacks et al. 2007) and shot-length rhythm (Cutting et al. 2010);
 causal coherence (Trabasso & van den Broek 1985); empathy beyond liking.
+
+## Known gap: earned reveals
+
+Nothing yet rewards a reveal the viewer could have seen coming in hindsight (plants that
+make a twist feel fair rather than arbitrary). A planted clue currently only lowers the
+surprise it pays off. Candidate: at a reveal, the log-likelihood the viewer's silent
+observations gave the truth, i.e. how much the clues pointed at it once you know to look.

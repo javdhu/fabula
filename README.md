@@ -21,6 +21,11 @@ enabled at boot). From another machine: `ssh -N -L 18796:localhost:8796 <server>
 - `fabula/env.py`: target envelopes (Reagan's six arcs, Freytag, or your own `Env`) and
   shape fits; attach with `cut.target("fortune", REAGAN["icarus"])`.
 - `fabula/scope.py` + `scope.html`: the live scope.
+- `fabula/search.py`: the syuzhet optimizer. A `Space` lists event shots and viewer cues with
+  duration ranges, optional/movable flags and `before` constraints; a `Goal` combines shape
+  fits (`fit`), summary values (`more`, `less`) and a runtime window (`within`); `search`
+  anneals over inclusion, order and durations. `scores/vault_search.py` searches the vault
+  toward thriller, mystery, twist and an Oedipus fortune arc.
 - `scores/`: score files. Every top-level Story's cuts are read.
 - `docs/PLAN.md`: milestones and open risks.
 

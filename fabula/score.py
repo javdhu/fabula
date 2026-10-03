@@ -107,6 +107,13 @@ class Story:
         self.events: list[Event] = []
         self.cuts: list[Cut] = []
 
+    def get(self, id: str):
+        """A character, question or event by name or id."""
+        for x in (*self.characters, *self.questions, *self.events):
+            if getattr(x, "id", getattr(x, "name", None)) == id:
+                return x
+        raise KeyError(id)
+
     def character(self, name: str, liking: float = 0.0) -> Character:
         c = Character(name, liking)
         self.characters.append(c)
