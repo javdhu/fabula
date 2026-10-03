@@ -132,8 +132,8 @@ def rewrite(cut: Cut, cons: list[dict], shots: list[dict], k: int, note: str, mo
 
 
 PROBE_SYSTEM = (
-    "You are a first-time viewer of a short film. You are shown descriptions of the shots seen so "
-    "far, nothing else. Report what you believe right now, as probabilities, using only what is on "
+    "You are meeting a story for the first time, as a film's shots or a text's passages. You are "
+    "shown only what you have seen or read so far. Report what you believe right now, as probabilities, using only what is on "
     "screen and ordinary expectations about films. Don't guess at twists you have no grounds for.")
 
 

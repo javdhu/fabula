@@ -72,7 +72,12 @@ def measure_cmd(args: argparse.Namespace) -> None:
     if cut is None:
         raise SystemExit(f"no cut {args.cut!r} in {args.score}")
     folder = Path(f"runs/{Path(args.score).stem}/{cut.name}")
-    shots = json.loads(Path(args.render or folder / "render.json").read_text())["shots"]
+    if args.text:
+        from .transcribe import paragraphs
+        paras = paragraphs(Path(args.text).read_text())
+        shots = [{"shot": i + 1, "action": " ".join(paras[a:z + 1])} for i, (a, z) in enumerate(cut.source)]
+    else:
+        shots = json.loads(Path(args.render or folder / "render.json").read_text())["shots"]
     m = measure(cut, shots, panel=args.panel, model=args.model)
     save(m, folder)
     print(f"{folder}/measure.md")
@@ -108,6 +113,7 @@ def main() -> None:
     ms.add_argument("--panel", type=int, default=3)
     ms.add_argument("--model", default="sonnet")
     ms.add_argument("--render", help="render.json to measure (default runs/<score>/<cut>/)")
+    ms.add_argument("--text", help="measure the source text instead, split by the score's paragraph ranges")
     ms.set_defaults(fn=measure_cmd)
     sc = sub.add_parser("scope", help="serve a live page of a score's curves")
     sc.add_argument("score")

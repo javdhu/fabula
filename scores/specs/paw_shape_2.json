@@ -1,0 +1,991 @@
+{
+ "title": "Last Year's Tide",
+ "premise": "On the Galician coast, three siblings walk the tidal causeway at dawn to the barnacle rocks of Pedra da Vi\u00fava. It is the youngest's first harvest, and they are using their late grandmother's handwritten tide table. A surly old poacher on the rocks warns them that the spring tide turns early today. The eldest waves him off. The sea comes in faster than the paper says, the youngest is sent ahead alone, and only two siblings get back to shore. In a coastguard hut, the survivors learn their table was from the wrong year. They have to decide what to tell their mother about who did what, and whether one of them will carry all the blame to protect the other.",
+ "characters": [
+  {
+   "name": "Ines (eldest sister)",
+   "liking": 0.6
+  },
+  {
+   "name": "Teo (middle brother)",
+   "liking": 0.6
+  },
+  {
+   "name": "Marta (youngest sister)",
+   "liking": 0.6
+  },
+  {
+   "name": "Baltasar (old barnacle poacher)",
+   "liking": 0.2
+  },
+  {
+   "name": "Luc\u00eda Ferro (coastguard officer)",
+   "liking": 0
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q1",
+   "kind": "mystery",
+   "outcomes": [
+    "a",
+    "b"
+   ],
+   "prior": [
+    {
+     "outcome": "a",
+     "p": 0.5
+    },
+    {
+     "outcome": "b",
+     "p": 0.5
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "a",
+     "p": 0.2
+    },
+    {
+     "outcome": "b",
+     "p": 0.8
+    }
+   ],
+   "truth": "a",
+   "stakes": 1,
+   "fortune": [],
+   "deadline_in": null,
+   "text": "Is the grandmother's tide table wrong for today?",
+   "labels": [
+    {
+     "outcome": "a",
+     "label": "Yes, the table is wrong"
+    },
+    {
+     "outcome": "b",
+     "label": "No, the table is right"
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "kind": "outcome",
+   "outcomes": [
+    "a",
+    "b"
+   ],
+   "prior": [
+    {
+     "outcome": "a",
+     "p": 0.6
+    },
+    {
+     "outcome": "b",
+     "p": 0.4
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "a",
+     "p": 0.3
+    },
+    {
+     "outcome": "b",
+     "p": 0.7
+    }
+   ],
+   "truth": "a",
+   "stakes": 1.5,
+   "fortune": [
+    {
+     "outcome": "a",
+     "character": "Ines (eldest sister)",
+     "value": -0.8
+    },
+    {
+     "outcome": "a",
+     "character": "Teo (middle brother)",
+     "value": -0.8
+    },
+    {
+     "outcome": "a",
+     "character": "Marta (youngest sister)",
+     "value": -0.8
+    }
+   ],
+   "deadline_in": 300,
+   "text": "Will the rising tide cover the causeway before the siblings are across?",
+   "labels": [
+    {
+     "outcome": "a",
+     "label": "The tide cuts them off"
+    },
+    {
+     "outcome": "b",
+     "label": "They get across in time"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "kind": "outcome",
+   "outcomes": [
+    "a",
+    "b",
+    "c"
+   ],
+   "prior": [
+    {
+     "outcome": "a",
+     "p": 0.45
+    },
+    {
+     "outcome": "b",
+     "p": 0.35
+    },
+    {
+     "outcome": "c",
+     "p": 0.2
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "a",
+     "p": 0.1
+    },
+    {
+     "outcome": "b",
+     "p": 0.2
+    },
+    {
+     "outcome": "c",
+     "p": 0.7
+    }
+   ],
+   "truth": "a",
+   "stakes": 2,
+   "fortune": [
+    {
+     "outcome": "a",
+     "character": "Marta (youngest sister)",
+     "value": -1
+    },
+    {
+     "outcome": "b",
+     "character": "Marta (youngest sister)",
+     "value": -0.4
+    },
+    {
+     "outcome": "a",
+     "character": "Teo (middle brother)",
+     "value": -1
+    },
+    {
+     "outcome": "a",
+     "character": "Ines (eldest sister)",
+     "value": -1
+    }
+   ],
+   "deadline_in": 60,
+   "text": "What has happened to Marta?",
+   "labels": [
+    {
+     "outcome": "a",
+     "label": "Marta has drowned"
+    },
+    {
+     "outcome": "b",
+     "label": "Marta is hurt but alive"
+    },
+    {
+     "outcome": "c",
+     "label": "Marta is safe"
+    }
+   ]
+  },
+  {
+   "id": "Q4",
+   "kind": "outcome",
+   "outcomes": [
+    "a",
+    "b",
+    "c"
+   ],
+   "prior": [
+    {
+     "outcome": "a",
+     "p": 0.6
+    },
+    {
+     "outcome": "b",
+     "p": 0.3
+    },
+    {
+     "outcome": "c",
+     "p": 0.1
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "a",
+     "p": 0.4
+    },
+    {
+     "outcome": "b",
+     "p": 0.4
+    },
+    {
+     "outcome": "c",
+     "p": 0.2
+    }
+   ],
+   "truth": "a",
+   "stakes": 1.8,
+   "fortune": [
+    {
+     "outcome": "c",
+     "character": "Teo (middle brother)",
+     "value": 0.8
+    },
+    {
+     "outcome": "a",
+     "character": "Ines (eldest sister)",
+     "value": -0.6
+    }
+   ],
+   "deadline_in": 120,
+   "text": "Who will their mother end up blaming for Marta's death?",
+   "labels": [
+    {
+     "outcome": "a",
+     "label": "Ines, for the wrong table"
+    },
+    {
+     "outcome": "b",
+     "label": "Both of them equally"
+    },
+    {
+     "outcome": "c",
+     "label": "Nobody, which spares Teo"
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "kind": "outcome",
+   "outcomes": [
+    "a",
+    "b"
+   ],
+   "prior": [
+    {
+     "outcome": "a",
+     "p": 0.5
+    },
+    {
+     "outcome": "b",
+     "p": 0.5
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "a",
+     "p": 0.5
+    },
+    {
+     "outcome": "b",
+     "p": 0.5
+    }
+   ],
+   "truth": "b",
+   "stakes": 2,
+   "fortune": [
+    {
+     "outcome": "a",
+     "character": "Ines (eldest sister)",
+     "value": -0.8
+    },
+    {
+     "outcome": "b",
+     "character": "Teo (middle brother)",
+     "value": -0.6
+    }
+   ],
+   "deadline_in": 60,
+   "text": "Will Ines take all the blame, or will Teo's part come out?",
+   "labels": [
+    {
+     "outcome": "a",
+     "label": "Ines takes all the blame herself"
+    },
+    {
+     "outcome": "b",
+     "label": "Teo's part comes out"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "E1",
+   "t": 0,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "At dawn, Ines, Teo and Marta cross the wet causeway to the barnacle rocks, with Ines checking their grandmother's tide table."
+  },
+  {
+   "id": "E2",
+   "t": 1,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)",
+    "Baltasar (old barnacle poacher)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "Old Baltasar is already scraping barnacles on their rocks and growls at the siblings to get off his patch."
+  },
+  {
+   "id": "E3",
+   "t": 2,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)",
+    "Baltasar (old barnacle poacher)"
+   ],
+   "raises": [
+    "Q1"
+   ],
+   "evidence": [
+    {
+     "question": "Q1",
+     "outcome": "a",
+     "likelihood": 1.8
+    }
+   ],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "Baltasar glances at their paper tide table, frowns, and says today's spring tide will turn an hour earlier than it says."
+  },
+  {
+   "id": "E4",
+   "t": 3,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)",
+    "Baltasar (old barnacle poacher)"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "Q1",
+     "outcome": "a",
+     "likelihood": 1.5
+    }
+   ],
+   "reveals": [],
+   "acts": [
+    {
+     "character": "Ines (eldest sister)",
+     "morality": -0.2
+    },
+    {
+     "character": "Baltasar (old barnacle poacher)",
+     "morality": 0.4
+    }
+   ],
+   "fortune": [],
+   "text": "Ines mocks him as a poacher trying to scare them off, and Baltasar quietly gives Marta his whistle before leaving early."
+  },
+  {
+   "id": "E5",
+   "t": 4,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "The siblings harvest happily, and Marta shows off her first full net of barnacles."
+  },
+  {
+   "id": "E6",
+   "t": 5,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "raises": [
+    "Q2"
+   ],
+   "evidence": [
+    {
+     "question": "Q1",
+     "outcome": "a",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "A wave bursts over the lower shelf long before the table says it should, and Teo sends Marta to run ahead across the causeway while he and Ines haul the sacks."
+  },
+  {
+   "id": "E7",
+   "t": 6,
+   "witnesses": [
+    "Marta (youngest sister)"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "Q2",
+     "outcome": "a",
+     "likelihood": 1.8
+    }
+   ],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "Halfway across, alone, Marta sees seawater already pouring over the low middle stretch of the causeway."
+  },
+  {
+   "id": "E8",
+   "t": 7,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "Q1",
+     "outcome": "b",
+     "likelihood": 1.5
+    }
+   ],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "Ines checks her watch against the table, which says there are seventy minutes left, and the channel looks calm while Marta waves from far ahead."
+  },
+  {
+   "id": "E9",
+   "t": 8,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Luc\u00eda Ferro (coastguard officer)"
+   ],
+   "raises": [
+    "Q3"
+   ],
+   "evidence": [
+    {
+     "question": "Q2",
+     "outcome": "a",
+     "likelihood": 2.5
+    }
+   ],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "Ines and Teo stagger ashore through waist-deep water, find no sign of Marta, and Officer Luc\u00eda arrives as the causeway disappears under the sea."
+  },
+  {
+   "id": "E10",
+   "t": 9,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Luc\u00eda Ferro (coastguard officer)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [
+    {
+     "question": "Q3",
+     "outcome": "a"
+    },
+    {
+     "question": "Q2",
+     "outcome": "a"
+    }
+   ],
+   "acts": [],
+   "fortune": [
+    {
+     "character": "Marta (youngest sister)",
+     "delta": -1
+    },
+    {
+     "character": "Ines (eldest sister)",
+     "delta": -0.9
+    },
+    {
+     "character": "Teo (middle brother)",
+     "delta": -0.9
+    }
+   ],
+   "text": "Luc\u00eda's radio reports that a girl's body has been pulled from the channel, and the siblings collapse."
+  },
+  {
+   "id": "E11",
+   "t": 10,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Luc\u00eda Ferro (coastguard officer)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [
+    {
+     "question": "Q1",
+     "outcome": "a"
+    }
+   ],
+   "acts": [],
+   "fortune": [],
+   "text": "Luc\u00eda reads the wet tide table and quietly points out that it was printed for last year."
+  },
+  {
+   "id": "E12",
+   "t": 11,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "In the coastguard hut, Ines and Teo sit in silence, wrapped in blankets and unable to look at each other."
+  },
+  {
+   "id": "E13",
+   "t": 12,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "raises": [
+    "Q4"
+   ],
+   "evidence": [
+    {
+     "question": "Q4",
+     "outcome": "a",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "acts": [
+    {
+     "character": "Teo (middle brother)",
+     "morality": -0.2
+    }
+   ],
+   "fortune": [],
+   "text": "While dialing their mother, Teo rehearses out loud that it was Ines's table that got Marta killed."
+  },
+  {
+   "id": "E14",
+   "t": 13,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "acts": [
+    {
+     "character": "Ines (eldest sister)",
+     "morality": -0.1
+    }
+   ],
+   "fortune": [],
+   "text": "Ines snaps back that Teo was the one who sent Marta ahead alone."
+  },
+  {
+   "id": "E15",
+   "t": 14,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "Q4",
+     "outcome": "b",
+     "likelihood": 2.5
+    }
+   ],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "Exhausted, they hold hands and agree to tell their mother everything together."
+  },
+  {
+   "id": "E16",
+   "t": 15,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "raises": [
+    "Q5"
+   ],
+   "evidence": [],
+   "reveals": [
+    {
+     "question": "Q4",
+     "outcome": "a"
+    }
+   ],
+   "acts": [],
+   "fortune": [],
+   "text": "Their mother calls first: Luc\u00eda has already told her about the table, and she blames Ines in a raw, broken voice."
+  },
+  {
+   "id": "E17",
+   "t": 16,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "Q5",
+     "outcome": "a",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "acts": [],
+   "fortune": [],
+   "text": "Ines swallows her words and says, 'Yes, Mam\u00e1, it was me,' while Teo stays silent."
+  },
+  {
+   "id": "E18",
+   "t": 17,
+   "witnesses": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [
+    {
+     "question": "Q5",
+     "outcome": "b"
+    }
+   ],
+   "acts": [
+    {
+     "character": "Ines (eldest sister)",
+     "morality": 0.5
+    }
+   ],
+   "fortune": [
+    {
+     "character": "Teo (middle brother)",
+     "delta": -0.6
+    },
+    {
+     "character": "Ines (eldest sister)",
+     "delta": 0.2
+    }
+   ],
+   "text": "Ines then puts the phone in Teo's hand and holds onto him while he confesses that he sent Marta ahead."
+  }
+ ],
+ "beats": [
+  {
+   "dur": 4.0,
+   "event": null,
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [],
+   "caption": "Black screen. Surf. Title: Last Year's Tide."
+  },
+  {
+   "dur": 60.2,
+   "event": "E1",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "caption": "Three siblings cross a glistening causeway at dawn, Ines holding a handwritten tide table."
+  },
+  {
+   "dur": 61.0,
+   "event": "E2",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)",
+    "Baltasar (old barnacle poacher)"
+   ],
+   "caption": "A gruff old man is already on their rocks, waving a scraper at them."
+  },
+  {
+   "dur": 87.5,
+   "event": "E3",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)",
+    "Baltasar (old barnacle poacher)"
+   ],
+   "caption": "Baltasar squints at the paper: 'Spring tide. It turns an hour sooner.'"
+  },
+  {
+   "dur": 88.0,
+   "event": "E4",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)",
+    "Baltasar (old barnacle poacher)"
+   ],
+   "caption": "Ines laughs him off as a poacher; he gives Marta his whistle and leaves."
+  },
+  {
+   "dur": 58.5,
+   "event": "E5",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "caption": "Barnacles, laughter, spray. Marta lifts her first full net, beaming."
+  },
+  {
+   "dur": 31.0,
+   "event": "E6",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "caption": "A wave smashes the lower shelf. Teo shouts: 'Marta, run ahead! Go!'"
+  },
+  {
+   "dur": 45.0,
+   "event": "E7",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Marta (youngest sister)"
+   ],
+   "caption": "Alone mid-causeway, Marta stops. The sea is already flowing over the stones."
+  },
+  {
+   "dur": 78.0,
+   "event": "E8",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Marta (youngest sister)"
+   ],
+   "caption": "Ines checks the table: seventy minutes left. Far off, Marta waves. All seems fine."
+  },
+  {
+   "dur": 68.0,
+   "event": "E9",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Luc\u00eda Ferro (coastguard officer)"
+   ],
+   "caption": "Waist-deep, Ines and Teo reach shore. No Marta. A coastguard comes running."
+  },
+  {
+   "dur": 63.5,
+   "event": "E10",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Luc\u00eda Ferro (coastguard officer)"
+   ],
+   "caption": "Luc\u00eda's radio crackles: a girl has been found in the channel. Ines screams."
+  },
+  {
+   "dur": 24.5,
+   "event": "E11",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)",
+    "Luc\u00eda Ferro (coastguard officer)"
+   ],
+   "caption": "Luc\u00eda unfolds the soggy table: 'This is last year's.'"
+  },
+  {
+   "dur": 44.0,
+   "event": "E12",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "caption": "The coastguard hut. Two blankets, two siblings, no words."
+  },
+  {
+   "dur": 80.8,
+   "event": "E13",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "caption": "Teo dials and mutters: 'It was her table. That's what I'll say.'"
+  },
+  {
+   "dur": 39.8,
+   "event": "E14",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "caption": "Ines, low and cold: 'You sent her ahead. Alone.'"
+  },
+  {
+   "dur": 43.2,
+   "event": "E15",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "caption": "They sag together, hands locked: 'We tell her everything. Both of us.'"
+  },
+  {
+   "dur": 31.5,
+   "event": "E16",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "caption": "The phone rings first. Their mother already knows about the table, and she blames Ines."
+  },
+  {
+   "dur": 39.5,
+   "event": "E17",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "caption": "Ines closes her eyes: 'Yes, Mam\u00e1. It was me.' Teo stays silent."
+  },
+  {
+   "dur": 40.0,
+   "event": "E18",
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "mentions": [],
+   "present": [
+    "Ines (eldest sister)",
+    "Teo (middle brother)"
+   ],
+   "caption": "Ines presses the phone into Teo's hand and holds him while he speaks."
+  }
+ ],
+ "judge": {
+  "retelling": false,
+  "of": "Not a retelling or close adaptation of any specific known work. The premise and beat sequence (Galician tidal causeway, the grandmother's outdated tide table, the coastguard hut confession) don't track a particular book, film, folk tale, or short story. Its elements are common ones: the outdated-almanac device is a familiar trope, and the sea and sirens/drowned-woman lore comes from Galician tradition, including Rosal\u00eda de Castro's sea imagery. The fraternal guilt, with one sibling shielding another, echoes Cain and Abel in a general way, but nothing here is a recognizable retelling of it.",
+  "why": "The outline's specific sequence of events, characters, and setting (Pedra da Vi\u00fava, the three siblings Ines, Teo and Marta, the whistle-giving poacher Baltasar, the coastguard Luc\u00eda, and the blame-sharing ending) doesn't match a known source. It reads as an original story that draws on recognizable motifs (wrong-year almanac, drowning of a younger sibling, siblings competing to take the blame) rather than adapting one work."
+ }
+}

@@ -20,7 +20,7 @@ def stamp(score: Path) -> str:
     return str(max(f.stat().st_mtime_ns for f in files if f.exists()))
 
 
-RELOAD = ["fabula.env", "fabula.score", "fabula.reader", "fabula.patterns", "fabula.search", "fabula.load", "fabula"]
+RELOAD = ["fabula.env", "fabula.score", "fabula.reader", "fabula.patterns", "fabula.search", "fabula.spec", "fabula.load", "fabula"]
 LOCK = threading.Lock()
 
 

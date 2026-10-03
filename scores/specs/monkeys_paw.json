@@ -1,0 +1,784 @@
+{
+ "characters": [
+  {
+   "name": "Mr White",
+   "liking": 0.2
+  },
+  {
+   "name": "Mrs White",
+   "liking": 0.6
+  },
+  {
+   "name": "Herbert",
+   "liking": 0.7
+  },
+  {
+   "name": "Morris",
+   "liking": -0.1
+  },
+  {
+   "name": "Agent",
+   "liking": -0.4
+  }
+ ],
+ "questions": [
+  {
+   "id": "q_paw",
+   "text": "Does the paw really grant wishes?",
+   "kind": "mystery",
+   "outcomes": [
+    "yes",
+    "no"
+   ],
+   "labels": [
+    {
+     "outcome": "yes",
+     "label": "the paw grants wishes"
+    },
+    {
+     "outcome": "no",
+     "label": "the paw is only a tale"
+    }
+   ],
+   "prior": [
+    {
+     "outcome": "yes",
+     "p": 0.5
+    },
+    {
+     "outcome": "no",
+     "p": 0.5
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "yes",
+     "p": 0.2
+    },
+    {
+     "outcome": "no",
+     "p": 0.8
+    }
+   ],
+   "truth": "yes",
+   "stakes": 1,
+   "fortune": [],
+   "deadline_in": null
+  },
+  {
+   "id": "q_money",
+   "text": "Will the two hundred pounds come, and at what cost?",
+   "kind": "outcome",
+   "outcomes": [
+    "clean",
+    "cost"
+   ],
+   "labels": [
+    {
+     "outcome": "clean",
+     "label": "money arrives with no harm"
+    },
+    {
+     "outcome": "cost",
+     "label": "money comes at a price"
+    }
+   ],
+   "prior": [
+    {
+     "outcome": "clean",
+     "p": 0.7
+    },
+    {
+     "outcome": "cost",
+     "p": 0.3
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "clean",
+     "p": 0.9
+    },
+    {
+     "outcome": "cost",
+     "p": 0.1
+    }
+   ],
+   "truth": "cost",
+   "stakes": 1.2,
+   "fortune": [
+    {
+     "outcome": "clean",
+     "character": "Mr White",
+     "value": 0.5
+    },
+    {
+     "outcome": "cost",
+     "character": "Mr White",
+     "value": -0.5
+    },
+    {
+     "outcome": "cost",
+     "character": "Herbert",
+     "value": -1
+    }
+   ],
+   "deadline_in": null
+  },
+  {
+   "id": "q_son",
+   "text": "Can the last wish bring Herbert back alive?",
+   "kind": "outcome",
+   "outcomes": [
+    "alive",
+    "dead"
+   ],
+   "labels": [
+    {
+     "outcome": "alive",
+     "label": "Herbert returns alive"
+    },
+    {
+     "outcome": "dead",
+     "label": "Herbert stays dead"
+    }
+   ],
+   "prior": [
+    {
+     "outcome": "alive",
+     "p": 0.4
+    },
+    {
+     "outcome": "dead",
+     "p": 0.6
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "alive",
+     "p": 0.05
+    },
+    {
+     "outcome": "dead",
+     "p": 0.95
+    }
+   ],
+   "truth": "dead",
+   "stakes": 2,
+   "fortune": [
+    {
+     "outcome": "alive",
+     "character": "Herbert",
+     "value": 1
+    },
+    {
+     "outcome": "dead",
+     "character": "Herbert",
+     "value": -1
+    },
+    {
+     "outcome": "alive",
+     "character": "Mrs White",
+     "value": 1
+    },
+    {
+     "outcome": "dead",
+     "character": "Mrs White",
+     "value": -1
+    },
+    {
+     "outcome": "alive",
+     "character": "Mr White",
+     "value": 1
+    },
+    {
+     "outcome": "dead",
+     "character": "Mr White",
+     "value": -1
+    }
+   ],
+   "deadline_in": 40
+  },
+  {
+   "id": "q_knock",
+   "text": "Who is knocking at the door?",
+   "kind": "mystery",
+   "outcomes": [
+    "Herbert",
+    "stranger"
+   ],
+   "labels": [
+    {
+     "outcome": "Herbert",
+     "label": "it is Herbert, returned"
+    },
+    {
+     "outcome": "stranger",
+     "label": "it is some other visitor"
+    }
+   ],
+   "prior": [
+    {
+     "outcome": "Herbert",
+     "p": 0.5
+    },
+    {
+     "outcome": "stranger",
+     "p": 0.5
+    }
+   ],
+   "naive": [
+    {
+     "outcome": "Herbert",
+     "p": 0.5
+    },
+    {
+     "outcome": "stranger",
+     "p": 0.5
+    }
+   ],
+   "truth": "Herbert",
+   "stakes": 1,
+   "fortune": [],
+   "deadline_in": null
+  }
+ ],
+ "events": [
+  {
+   "id": "e_wish1",
+   "text": "White wishes for two hundred pounds; the paw twists in his hand.",
+   "t": 6,
+   "witnesses": [
+    "Mr White",
+    "Mrs White",
+    "Herbert"
+   ],
+   "acts": [
+    {
+     "character": "Mr White",
+     "morality": -0.3
+    }
+   ],
+   "evidence": [
+    {
+     "question": "q_paw",
+     "outcome": "yes",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "raises": [],
+   "fortune": []
+  },
+  {
+   "id": "e_news",
+   "text": "A firm's agent reports that Herbert was badly hurt, caught in machinery.",
+   "t": 10,
+   "witnesses": [
+    "Mr White",
+    "Mrs White",
+    "Agent"
+   ],
+   "acts": [],
+   "evidence": [
+    {
+     "question": "q_money",
+     "outcome": "cost",
+     "likelihood": 3
+    }
+   ],
+   "reveals": [],
+   "raises": [],
+   "fortune": [
+    {
+     "character": "Herbert",
+     "delta": -1
+    }
+   ]
+  },
+  {
+   "id": "e_wish2",
+   "text": "Pressed by his wife, White wishes his son alive again; the paw falls to the floor.",
+   "t": 17,
+   "witnesses": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "acts": [
+    {
+     "character": "Mr White",
+     "morality": 0.2
+    }
+   ],
+   "evidence": [],
+   "reveals": [],
+   "raises": [],
+   "fortune": []
+  },
+  {
+   "id": "e_wish3",
+   "text": "Knocks sound at the door; White frantically breathes a third wish.",
+   "t": 22,
+   "witnesses": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "acts": [
+    {
+     "character": "Mr White",
+     "morality": 0.3
+    }
+   ],
+   "evidence": [],
+   "reveals": [],
+   "raises": [],
+   "fortune": []
+  },
+  {
+   "id": "e_end",
+   "text": "The knocking stops; the door opens onto an empty road while the wife wails.",
+   "t": 23,
+   "witnesses": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "acts": [],
+   "evidence": [],
+   "reveals": [
+    {
+     "question": "q_son",
+     "outcome": "dead"
+    },
+    {
+     "question": "q_knock",
+     "outcome": "Herbert"
+    }
+   ],
+   "raises": [],
+   "fortune": [
+    {
+     "character": "Mrs White",
+     "delta": -0.5
+    }
+   ]
+  }
+ ],
+ "beats": [
+  {
+   "paragraphs": [
+    0,
+    11
+   ],
+   "caption": "Quiet evening in the parlour; father loses at chess while wind howls outside.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert"
+   ],
+   "mentions": [],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 64.2
+  },
+  {
+   "paragraphs": [
+    12,
+    22
+   ],
+   "caption": "Sergeant-major Morris arrives, warms up with whiskey, and hints at a monkey's paw.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert",
+    "Morris"
+   ],
+   "mentions": [],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 71.5
+  },
+  {
+   "paragraphs": [
+    23,
+    36
+   ],
+   "caption": "Morris describes a fakir's paw granting three wishes; the first wisher chose death.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert",
+    "Morris"
+   ],
+   "raises": [
+    "q_paw"
+   ],
+   "evidence": [
+    {
+     "question": "q_son",
+     "outcome": "dead",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "dur": 74.0
+  },
+  {
+   "paragraphs": [
+    37,
+    47
+   ],
+   "caption": "Morris urges burning the paw; White rescues it and asks how to wish.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert",
+    "Morris"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 61.5
+  },
+  {
+   "paragraphs": [
+    48,
+    51
+   ],
+   "caption": "Jokes about wishes; Morris begs them to wish sensibly; the paw is pocketed.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert",
+    "Morris"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 29.5
+  },
+  {
+   "paragraphs": [
+    52,
+    57
+   ],
+   "caption": "Family teases; White admits he has all he wants and cannot choose.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 41.0
+  },
+  {
+   "paragraphs": [
+    58,
+    58
+   ],
+   "caption": "Herbert suggests wishing for two hundred pounds to clear the house.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert"
+   ],
+   "raises": [
+    "q_money"
+   ],
+   "evidence": [],
+   "reveals": [],
+   "dur": 8.0
+  },
+  {
+   "paragraphs": [
+    59,
+    60
+   ],
+   "event": "e_wish1",
+   "caption": "White makes the wish: two hundred pounds.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 12.2
+  },
+  {
+   "paragraphs": [
+    61,
+    66
+   ],
+   "caption": "The paw writhes like a snake in his hand; no money appears yet.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "q_paw",
+     "outcome": "yes",
+     "likelihood": 3
+    }
+   ],
+   "reveals": [],
+   "dur": 28.2
+  },
+  {
+   "paragraphs": [
+    67,
+    69
+   ],
+   "caption": "Uneasy night; White sees a simian face in the dying embers.",
+   "present": [
+    "Mr White"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 45.0
+  },
+  {
+   "paragraphs": [
+    70,
+    75
+   ],
+   "caption": "Morning mockery; the paw is tossed on the sideboard as harmless.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Herbert"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 42.2
+  },
+  {
+   "paragraphs": [
+    76,
+    81
+   ],
+   "caption": "A well-dressed stranger in a glossy silk hat hesitates at the gate.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "q_money",
+     "outcome": "cost",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "dur": 67.0
+  },
+  {
+   "paragraphs": [
+    82,
+    91
+   ],
+   "event": "e_news",
+   "caption": "Stranger from the firm reports Herbert badly hurt, caught in machinery.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Agent"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 64.0
+  },
+  {
+   "paragraphs": [
+    92,
+    100
+   ],
+   "caption": "Firm disclaims liability but offers two hundred pounds; White collapses.",
+   "present": [
+    "Mr White",
+    "Mrs White",
+    "Agent"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [
+    {
+     "question": "q_money",
+     "outcome": "cost"
+    }
+   ],
+   "dur": 60.8
+  },
+  {
+   "paragraphs": [
+    101,
+    107
+   ],
+   "caption": "Funeral and silence; a week later the wife weeps at the window.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 53.8
+  },
+  {
+   "paragraphs": [
+    108,
+    117
+   ],
+   "caption": "Wife realizes two wishes remain and wants the paw to revive Herbert.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [
+    "q_son"
+   ],
+   "evidence": [],
+   "reveals": [],
+   "dur": 31.2
+  },
+  {
+   "paragraphs": [
+    118,
+    125
+   ],
+   "caption": "White protests: the body was mangled, and the wish is foolish.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "q_son",
+     "outcome": "dead",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "dur": 39.8
+  },
+  {
+   "paragraphs": [
+    126,
+    132
+   ],
+   "event": "e_wish2",
+   "caption": "White gropes downstairs in the dark and wishes his son alive again.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 48.0
+  },
+  {
+   "paragraphs": [
+    133,
+    134
+   ],
+   "caption": "Candle dies; White feels relief that the wish seems to have failed.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "q_son",
+     "outcome": "dead",
+     "likelihood": 1.5
+    }
+   ],
+   "reveals": [],
+   "dur": 35.0
+  },
+  {
+   "paragraphs": [
+    135,
+    139
+   ],
+   "caption": "Stealthy knocks at the front door; White flees back to bed.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [
+    "q_knock"
+   ],
+   "evidence": [],
+   "reveals": [],
+   "dur": 30.0
+  },
+  {
+   "paragraphs": [
+    140,
+    145
+   ],
+   "caption": "Wife believes it is Herbert; White physically holds her back.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [
+    {
+     "question": "q_knock",
+     "outcome": "Herbert",
+     "likelihood": 2
+    }
+   ],
+   "reveals": [],
+   "dur": 23.2
+  },
+  {
+   "paragraphs": [
+    146,
+    148
+   ],
+   "event": "e_wish3",
+   "caption": "White frantically gropes for the paw and makes a third wish.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 40.2
+  },
+  {
+   "paragraphs": [
+    149,
+    149
+   ],
+   "event": "e_end",
+   "caption": "Knocking stops; the wife's wail; the empty road reveals no one.",
+   "present": [
+    "Mr White",
+    "Mrs White"
+   ],
+   "raises": [],
+   "evidence": [],
+   "reveals": [],
+   "dur": 17.5
+  }
+ ],
+ "title": "The Monkey's Paw"
+}
