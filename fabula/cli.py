@@ -1,6 +1,7 @@
 """fabula curves SCORE [--cut NAME] [--json PATH] [--png PATH]
 fabula scope SCORE [--port 8796]
-fabula render SCORE --cut NAME [--repair N] [--no-probe]"""
+fabula render SCORE --cut NAME [--repair N] [--no-probe]
+fabula measure SCORE --cut NAME [--panel 3]"""
 from __future__ import annotations
 
 import argparse
@@ -65,6 +66,24 @@ def render_cmd(args: argparse.Namespace) -> None:
         print(f"  {f.kind}: {f.note}")
 
 
+def measure_cmd(args: argparse.Namespace) -> None:
+    from .measure import measure, save
+    cut = next((c for c in load(args.score) if c.name == args.cut), None)
+    if cut is None:
+        raise SystemExit(f"no cut {args.cut!r} in {args.score}")
+    folder = Path(f"runs/{Path(args.score).stem}/{cut.name}")
+    shots = json.loads(Path(args.render or folder / "render.json").read_text())["shots"]
+    m = measure(cut, shots, panel=args.panel, model=args.model)
+    save(m, folder)
+    print(f"{folder}/measure.md")
+    for k, v in m.agreement.items():
+        print(f"  r {k}: {'flat' if v is None else f'{v:.2f}'}")
+    for f in m.flags:
+        print(f"  {f}")
+    for label, shots in m.new_questions.items():
+        print(f"  new question: {label} (shots {shots})")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="fabula")
     sub = ap.add_subparsers(required=True)
@@ -83,6 +102,13 @@ def main() -> None:
     rd.add_argument("--repair", type=int, default=1)
     rd.add_argument("--out")
     rd.set_defaults(fn=render_cmd)
+    ms = sub.add_parser("measure", help="run a viewer panel over a rendered cut")
+    ms.add_argument("score")
+    ms.add_argument("--cut", required=True)
+    ms.add_argument("--panel", type=int, default=3)
+    ms.add_argument("--model", default="sonnet")
+    ms.add_argument("--render", help="render.json to measure (default runs/<score>/<cut>/)")
+    ms.set_defaults(fn=measure_cmd)
     sc = sub.add_parser("scope", help="serve a live page of a score's curves")
     sc.add_argument("score")
     sc.add_argument("--port", type=int, default=8796)

@@ -137,28 +137,51 @@ PROBE_SYSTEM = (
     "screen and ordinary expectations about films. Don't guess at twists you have no grounds for.")
 
 
-def probe(cut: Cut, shots: list[dict], k: int, model: str) -> dict[str, dict[str, float]]:
-    """k = -1 is the baseline: no shots seen, only the questions. Leaks are measured as change
-    from it, which cancels genre priors and the priming of being asked at all."""
+def _seen(cut: Cut, shots: list[dict], k: int) -> str:
     seen = [{f: s[f] for f in VISIBLE if s.get(f)} for s in shots[: k + 1]]
+    return (f"Shots so far (JSON):\n{json.dumps(seen, indent=1)}" if seen else
+            f"You are about to watch a short film called '{cut.story.title}'. You haven't seen anything yet.")
+
+
+def view(cut: Cut, shots: list[dict], k: int, model: str, persona: str = "") -> dict:
+    """One viewer after shots 0..k (k = -1: nothing seen yet), answering the score's questions:
+    beliefs per question and `soon`, the chance each is answered in the next 30 s. Being asked
+    primes; use wonder() for what is actually on the viewer's mind."""
     qs = cut.story.questions
     ask = "\n".join(f"- {q.id}: {q.text} Options: " + "; ".join(f"{o} = {q.label(o)}" for o in q.outcomes)
                     for q in qs)
-    film = (f"Shots so far (JSON):\n{json.dumps(seen, indent=1)}" if seen else
-            f"You are about to watch a short film called '{cut.story.title}'. You haven't seen anything yet.")
-    prompt = (f"{film}\n\nFor each question give a probability for each option (they sum to 1), "
-              f"keyed by the option's short name. If the film hasn't made you think about a question at "
-              f"all, give what you'd assume by default.\n{ask}")
-    props = {q.id: {"type": "object", "properties": {o: {"type": "number"} for o in q.outcomes},
-                    "required": list(q.outcomes)} for q in qs}
+    prompt = (f"{_seen(cut, shots, k)}\n\nFor each question: a probability for each option (they sum "
+              f"to 1, keyed by the option's short name; if the film hasn't made you think about it, what "
+              f"you'd assume by default), and `soon`, the chance the film answers it in the next 30 "
+              f"seconds.\n{ask}")
+    props = {q.id: {"type": "object", "properties": {
+        "p": {"type": "object", "properties": {o: {"type": "number"} for o in q.outcomes},
+              "required": list(q.outcomes)},
+        "soon": {"type": "number"}}, "required": ["p", "soon"]} for q in qs}
     out = claude(prompt, {"type": "object", "properties": props, "required": [q.id for q in qs]},
-                 system=PROBE_SYSTEM, model=model)
-    norm = {}
+                 system=PROBE_SYSTEM + (" " + persona if persona else ""), model=model)
+    res = {"beliefs": {}, "soon": {}}
     for q in qs:
-        d = {o: max(0.0, float(out[q.id].get(o, 0.0))) for o in q.outcomes}
+        d = {o: max(0.0, float(out[q.id]["p"].get(o, 0.0))) for o in q.outcomes}
         t = sum(d.values()) or 1.0
-        norm[q.id] = {o: v / t for o, v in d.items()}
-    return norm
+        res["beliefs"][q.id] = {o: v / t for o, v in d.items()}
+        res["soon"][q.id] = min(1.0, max(0.0, float(out[q.id]["soon"])))
+    return res
+
+
+def wonder(cut: Cut, shots: list[dict], k: int, model: str, persona: str = "") -> list[str]:
+    """Unprimed: what is this viewer asking themselves after shot k, in their own words."""
+    out = claude(f"{_seen(cut, shots, k)}\n\nWhat questions is the film making you ask right now? "
+                 f"Up to three, most pressing first, each one short line.",
+                 {"type": "object", "properties": {"questions": {"type": "array", "items": {"type": "string"},
+                  "maxItems": 3}}, "required": ["questions"]},
+                 system=PROBE_SYSTEM + (" " + persona if persona else ""), model=model)
+    return [x for x in out["questions"] if x.strip()][:3]
+
+
+def probe(cut: Cut, shots: list[dict], k: int, model: str) -> dict[str, dict[str, float]]:
+    """Beliefs only. k = -1 is the no-shot baseline that per-shot blame starts from."""
+    return view(cut, shots, k, model)["beliefs"]
 
 
 @dataclass

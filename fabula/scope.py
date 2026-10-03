@@ -16,7 +16,7 @@ SIGNALS = ["suspense_rate", "surprise", "curiosity", "irony", "secret", "dread",
 
 
 def stamp(score: Path) -> str:
-    files = [score, *PKG.glob("*.py")]
+    files = [score, *PKG.glob("*.py"), *Path("runs", score.stem).glob("*/measure.json")]
     return str(max(f.stat().st_mtime_ns for f in files if f.exists()))
 
 
@@ -56,9 +56,19 @@ def _build(score: Path) -> dict:
             "targets": {s: env.sample(200) for s, env in cut.targets.items()},
             "target_names": {s: env.name or "target" for s, env in cut.targets.items()},
             "fits": r.fits(),
+            "measured": _measured(score, cut.name),
             "summary": r.summary(),
         })
     return {"cuts": cuts}
+
+
+def _measured(score: Path, cut: str) -> dict | None:
+    f = Path("runs", score.stem, cut, "measure.json")
+    if not f.exists():
+        return None
+    d = json.loads(f.read_text())
+    return {"signals": d["measured"], "beliefs": d["beliefs"], "agreement": d["agreement"],
+            "panel": len(d["answers"][0]), "flags": d["flags"], "new_questions": d["new_questions"]}
 
 
 def serve(score: Path, port: int) -> None:

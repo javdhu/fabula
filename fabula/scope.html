@@ -107,7 +107,7 @@ function draw() {
   const cuts = data.cuts;
   document.getElementById("title").textContent = cuts[0].story;
   document.getElementById("legend").innerHTML = cuts.map((c, i) =>
-    `<span><i style="background:${color(i)}"></i>${c.name} · ${c.runtime.toFixed(0)} s</span>`).join("");
+    `<span><i style="background:${color(i)}"></i>${c.name} · ${c.runtime.toFixed(0)} s${c.measured ? ` · dotted: panel of ${c.measured.panel}` : ""}</span>`).join("");
 
   const plot = document.getElementById("plot");
   plot.innerHTML = "";
@@ -146,7 +146,8 @@ function draw() {
   };
 
   for (const [key, label, kind] of lanes) {
-    const vals = cuts.flatMap(c => kind === "trace" ? c.suspense.map(p => p[1]) : c.signals[key]);
+    const vals = cuts.flatMap(c => [...(kind === "trace" ? c.suspense.map(p => p[1]) : c.signals[key]),
+                                    ...((c.measured && c.measured.signals[key]) || [])]);
     const lo = Math.min(0, ...vals), hi = Math.max(1e-9, ...vals);
     const yy = lane(label, lo, hi, LANE_H);
     cuts.forEach((c, ci) => {
@@ -158,6 +159,15 @@ function draw() {
       });
       else c.shots.forEach((s, i) => { d += `M${x(s.t0) + ci * 2},${yy(0)}V${yy(c.signals[key][i])}`; });
       el("path", { d, fill: "none", stroke: color(ci), "stroke-width": kind === "stem" ? 2.5 : 1.6 }, svg);
+      const ms = c.measured && c.measured.signals[key];
+      if (ms) {
+        let md = "";
+        if (key === "surprise") c.shots.forEach((s, i) => {
+          el("circle", { cx: x(s.t0) + ci * 2 + 4, cy: yy(Math.min(ms[i], hi)), r: 3, fill: "none", stroke: color(ci), "stroke-width": 1.4 }, svg);
+        });
+        else c.shots.forEach((s, i) => { md += `${i ? "L" : "M"}${x(s.t0)},${yy(Math.min(ms[i], hi))}L${x(s.t1)},${yy(Math.min(ms[i], hi))}`; });
+        if (md) el("path", { d: md, fill: "none", stroke: color(ci), "stroke-width": 1.6, "stroke-dasharray": "1.5 3", "stroke-linecap": "round" }, svg);
+      }
       const env = c.targets[key];
       if (env) {
         // Targets are shapes: stretch to this cut's own range of the signal.
@@ -184,6 +194,16 @@ function draw() {
         pen = true;
       });
       el("path", { d, fill: "none", stroke: color(ci), "stroke-width": 1.6 }, svg);
+      const mb = c.measured && c.measured.beliefs[qid];
+      if (mb) {
+        let md = "";
+        c.shots.forEach((s, i) => {
+          const [, mu, sd] = mb[i];
+          el("rect", { x: x(s.t0), y: yy(Math.min(1, mu + sd)), width: Math.max(1, x(s.t1) - x(s.t0)), height: Math.max(1, yy(Math.max(0, mu - sd)) - yy(Math.min(1, mu + sd))), fill: color(ci), opacity: 0.12 }, svg);
+          md += `${i ? "L" : "M"}${x(s.t0)},${yy(mu)}L${x(s.t1)},${yy(mu)}`;
+        });
+        el("path", { d: md, fill: "none", stroke: color(ci), "stroke-width": 1.6, "stroke-dasharray": "1.5 3", "stroke-linecap": "round" }, svg);
+      }
     });
   }
 
@@ -212,7 +232,12 @@ function draw() {
 
   const keys = ["suspense_total", "surprise_peak", "surprise_total", "curiosity_mean", "irony_mean", "secret_mean", "dread_mean", "fortune_end"];
   const fitKeys = [...new Set(cuts.flatMap(c => Object.keys(c.fits)))];
-  document.getElementById("table").innerHTML = `<table><tr><th>cut</th>${keys.map(k => `<th>${k}</th>`).join("")}${fitKeys.map(k => `<th>fit ${k} (r)</th>`).join("")}</tr>` +
+  const panelNotes = cuts.filter(c => c.measured).map(c => {
+    const a = Object.entries(c.measured.agreement).map(([k, v]) => `${k} ${v === null ? "flat" : v.toFixed(2)}`).join(" · ");
+    const nq = Object.entries(c.measured.new_questions).map(([k, v]) => `${k} (shots ${v.join(", ")})`).join("; ");
+    return `<p><b>${c.name}</b>, design vs panel r: ${a}${c.measured.flags.length ? "<br>flags: " + c.measured.flags.join("; ") : ""}${nq ? "<br>untracked questions: " + nq : ""}</p>`;
+  }).join("");
+  document.getElementById("table").innerHTML = panelNotes + `<table><tr><th>cut</th>${keys.map(k => `<th>${k}</th>`).join("")}${fitKeys.map(k => `<th>fit ${k} (r)</th>`).join("")}</tr>` +
     cuts.map((c, ci) => `<tr><td style="color:${color(ci)}">${c.name}</td>${keys.map(k => `<td>${fmt(c.summary[k])}</td>`).join("")}${fitKeys.map(k => `<td>${c.fits[k] ? c.fits[k].r.toFixed(2) + " · " + c.target_names[k] : ""}</td>`).join("")}</tr>`).join("") + "</table>";
 }
 
