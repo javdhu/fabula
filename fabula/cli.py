@@ -1,5 +1,6 @@
 """fabula curves SCORE [--cut NAME] [--json PATH] [--png PATH]
-fabula scope SCORE [--port 8796]"""
+fabula scope SCORE [--port 8796]
+fabula render SCORE --cut NAME [--repair N] [--no-probe]"""
 from __future__ import annotations
 
 import argparse
@@ -50,6 +51,20 @@ def curves(args: argparse.Namespace) -> None:
         plot(readings, args.png)
 
 
+def render_cmd(args: argparse.Namespace) -> None:
+    from .render import render, save
+    cut = next((c for c in load(args.score) if c.name == args.cut), None)
+    if cut is None:
+        raise SystemExit(f"no cut {args.cut!r} in {args.score}")
+    res = render(cut, writer=args.writer, prober=args.prober, do_probe=not args.no_probe,
+                 repairs=args.repair)
+    out = Path(args.out or f"runs/{Path(args.score).stem}/{cut.name}")
+    save(res, out)
+    print(f"{out}/shotlist.md  flags: {len(res.flags)}  repairs: {len(res.repairs)}")
+    for f in res.flags:
+        print(f"  {f.kind}: {f.note}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="fabula")
     sub = ap.add_subparsers(required=True)
@@ -59,6 +74,15 @@ def main() -> None:
     c.add_argument("--json")
     c.add_argument("--png")
     c.set_defaults(fn=curves)
+    rd = sub.add_parser("render", help="write a cut as a shot list and probe it for leaks")
+    rd.add_argument("score")
+    rd.add_argument("--cut", required=True)
+    rd.add_argument("--writer", default="opus")
+    rd.add_argument("--prober", default="sonnet")
+    rd.add_argument("--no-probe", action="store_true")
+    rd.add_argument("--repair", type=int, default=1)
+    rd.add_argument("--out")
+    rd.set_defaults(fn=render_cmd)
     sc = sub.add_parser("scope", help="serve a live page of a score's curves")
     sc.add_argument("score")
     sc.add_argument("--port", type=int, default=8796)

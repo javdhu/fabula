@@ -14,14 +14,17 @@ vault = s.question("vault", "Does Mara open the vault?", truth="yes",
 betray = s.question("betray", "Will Teo sell Mara out?", prior=0.8, naive=0.03, truth="yes",
                     stakes=1.5, fortune={"yes": {mara: -1.0}})
 tipoff = s.question("tipoff", "Who brought the guard back?", ("chance", "teo", "alarm"),
-                    kind="mystery", prior={"chance": 0.5, "teo": 0.2, "alarm": 0.3}, truth="teo")
+                    kind="mystery", prior={"chance": 0.5, "teo": 0.2, "alarm": 0.3}, truth="teo",
+                    labels={"chance": "he came back by chance", "teo": "Teo tipped him off",
+                            "alarm": "a silent alarm"})
 
 text_guard = s.event("text", "Teo, alone in the van, texts the guard: 'Vault at 1:10'", t=0,
                      witnesses=[teo], raises=[betray], reveals={tipoff: "teo"}, acts={teo: -0.8})
 skylight = s.event("skylight", "Night. Mara and Teo drop through the skylight", t=60,
                    witnesses=[mara, teo])
 caught, turn = ticking_clock(s, "caught", "Across town the guard turns his car around", [mara, teo],
-                             t=70, deadline=110, prior=0.6, truth="no", witnesses=[guard])
+                             t=70, deadline=110, prior=0.6, truth="no", witnesses=[guard],
+                             question="Will the guard catch them inside the bank?")
 tries = try_fail(s, mara, vault, ["no-and", "no-but", "yes-but", "yes"], t=80, spacing=18, texts=[
     "First wheel: the drill bit snaps",
     "Second try: a tumbler gives, the alarm panel blinks",

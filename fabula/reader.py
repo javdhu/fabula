@@ -115,6 +115,8 @@ class Row:
     beliefs: dict[str, Dist]  # viewer beliefs on raised questions during the shot
     liking: dict[str, float]
     pending: list[tuple[float, float]] = field(default_factory=list)  # (due, concern * gini) per open outcome
+    latent: dict[str, Dist] = field(default_factory=dict)  # every question, raised or not
+    present: tuple[str, ...] = ()
 
 
 @dataclass
@@ -294,6 +296,8 @@ def read(cut: Cut, params: Params | None = None) -> Reading:
             {q.id: after[q] for q in story.questions if q in viewer.aware},
             {c.name: liking[c] for c in story.characters},
             pending,
+            {q.id: after[q] for q in story.questions},
+            tuple(c.name for c in present),
         ))
         t = t1
     return out

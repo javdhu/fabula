@@ -7,6 +7,7 @@ curiosity, dramatic irony, secrets, dread, hope and liked characters' fortune.
 
     uv run fabula curves scores/bomb.py --png runs/bomb.png
     uv run fabula scope scores/vault.py      # live page on 127.0.0.1:8796, redraws on save
+    uv run fabula render scores/vault.py --cut twist   # shot list + viewer probe, runs/vault/twist/
     uv run pytest -q
 
 On a server the scope runs as the user unit `fabula-scope` (started with systemd-run; not
@@ -26,6 +27,12 @@ enabled at boot). From another machine: `ssh -N -L 18796:localhost:8796 <server>
   fits (`fit`), summary values (`more`, `less`) and a runtime window (`within`); `search`
   anneals over inclusion, order and durations. `scores/vault_search.py` searches the vault
   toward thriller, mystery, twist and an Oedipus fortune arc.
+- `fabula/render.py`: turns a cut into a shot list. Each shot gets a disclosure contract
+  from the reading (what the viewer sees, which beliefs move how far, what stays hidden);
+  Opus writes the shots; a Sonnet probe per shot prefix, seeing only what is on screen,
+  reports the viewer's beliefs; shots where the probe runs ahead of the design (leaks) or a
+  reveal doesn't land are rewritten and re-probed. Calls are `claude -p` on the
+  subscription with a minimal context (no tools, no CLAUDE.md, no MCP; about 1k tokens).
 - `scores/`: score files. Every top-level Story's cuts are read.
 - `docs/PLAN.md`: milestones and open risks.
 

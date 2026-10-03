@@ -34,6 +34,10 @@ class Question:
     stakes: float
     fortune: dict[str, dict[Character, float]]  # outcome -> character -> fortune
     deadline_in: float | None  # screen seconds after raising when the viewer expects the answer
+    labels: dict[str, str] = field(default_factory=dict)  # outcome -> plain words, for writers and probes
+
+    def label(self, o: str) -> str:
+        return self.labels.get(o, o)
 
     def __repr__(self) -> str:
         return self.id
@@ -121,13 +125,13 @@ class Story:
 
     def question(self, id: str, text: str, outcomes=("yes", "no"), *, kind="outcome",
                  prior=None, naive=None, truth=None, stakes=1.0, fortune=None,
-                 deadline_in=None) -> Question:
+                 deadline_in=None, labels=None) -> Question:
         if kind not in ("outcome", "mystery"):
             raise ValueError("kind is 'outcome' or 'mystery'")
         outcomes = tuple(outcomes)
         p = _dist(outcomes, prior)
         q = Question(id, text, outcomes, kind, p, _dist(outcomes, naive) if naive is not None else dict(p),
-                     truth, stakes, fortune or {}, deadline_in)
+                     truth, stakes, fortune or {}, deadline_in, labels or {})
         self.questions.append(q)
         return q
 

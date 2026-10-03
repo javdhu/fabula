@@ -31,11 +31,11 @@ def try_fail(story: Story, hero: Character, goal: Question, results: list[str], 
 
 
 def ticking_clock(story: Story, id: str, text: str, victims: list[Character], *, t: float,
-                  deadline: float, prior: float = 0.8, naive: float = 0.01, stakes: float = 1.0,
-                  truth: str | None = None, witnesses=()) -> tuple[Question, Event]:
+                  deadline: float, question: str, prior: float = 0.8, naive: float = 0.01,
+                  stakes: float = 1.0, truth: str | None = None, witnesses=()) -> tuple[Question, Event]:
     """A threat with a deadline that the victims don't witness. Show the event to the viewer
     for irony and suspense; leave it out for a surprise."""
-    q = story.question(id, f"Will it happen to {', '.join(v.name for v in victims)}?", prior=prior,
+    q = story.question(id, question, prior=prior,
                        naive=naive, truth=truth, stakes=stakes, deadline_in=deadline,
                        fortune={"yes": {v: -1.0 for v in victims}})
     return q, story.event(f"{id}_threat", text, t=t, witnesses=witnesses, raises=[q])
