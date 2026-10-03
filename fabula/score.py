@@ -124,8 +124,11 @@ class Story:
         self.questions.append(q)
         return q
 
-    def event(self, id: str, text: str, *, t: float, witnesses=(), raises=(), evidence=None,
-              reveals=None, acts=None, fortune=None) -> Event:
+    def event(self, id: str, text: str, *, t: float | None = None, witnesses=(), raises=(),
+              evidence=None, reveals=None, acts=None, fortune=None) -> Event:
+        """t defaults to one second after the latest event."""
+        if t is None:
+            t = max((e.t for e in self.events), default=-1.0) + 1.0
         e = Event(id, text, t, tuple(witnesses), tuple(raises), _evidence(evidence, reveals),
                   acts or {}, fortune or {})
         self.events.append(e)
@@ -142,6 +145,11 @@ class Cut:
         self.story = story
         self.name = name
         self.shots: list[Shot] = []
+        self.targets: dict = {}  # signal name -> Env
+
+    def target(self, signal: str, env) -> Cut:
+        self.targets[signal] = env
+        return self
 
     def shot(self, dur: float, text: str = "", *, shows=(), raises=(), evidence=None,
              reveals=None, mentions=(), present=None) -> Cut:
@@ -151,6 +159,38 @@ class Cut:
                                _evidence(evidence, reveals), tuple(mentions),
                                tuple(present) if present is not None else None))
         return self
+
+    # Moves: shots named for what they do to the viewer.
+
+    def show(self, *events: Event, dur: float, prefix: str = "") -> Cut:
+        """One shot per event, captioned with the event's text."""
+        for e in events:
+            self.shot(dur, prefix + e.text, shows=e)
+        return self
+
+    def hold(self, dur: float, text: str = "", *, present=None, mentions=()) -> Cut:
+        """Time passes. Open outcome questions keep building suspense."""
+        return self.shot(dur, text, present=present, mentions=mentions)
+
+    def hint(self, q: Question, outcome: str, strength: float = 2.0, dur: float = 4.0,
+             text: str = "") -> Cut:
+        """A viewer-only cue toward an outcome. On an unraised question it is a plant:
+        it sits silently until the question is raised."""
+        return self.shot(dur, text or f"Hint: {q.id} -> {outcome}", evidence={q: {outcome: strength}})
+
+    def mislead(self, q: Question, outcome: str, strength: float = 4.0, dur: float = 6.0,
+                text: str = "") -> Cut:
+        """A red herring: evidence toward an outcome that isn't the truth."""
+        if q.truth is not None and outcome == q.truth:
+            raise ValueError(f"{q.id}: {outcome} is the truth, use hint")
+        return self.shot(dur, text or f"Red herring: {q.id} -> {outcome}", evidence={q: {outcome: strength}},
+                         raises=(q,))
+
+    def reveal(self, q: Question, dur: float = 6.0, text: str = "", outcome: str | None = None) -> Cut:
+        outcome = outcome or q.truth
+        if outcome is None:
+            raise ValueError(f"{q.id}: no truth to reveal")
+        return self.shot(dur, text or f"Reveal: {q.id} = {outcome}", raises=(q,), reveals={q: outcome})
 
     @property
     def runtime(self) -> float:

@@ -1,4 +1,5 @@
-"""fabula curves SCORE [--cut NAME] [--json PATH] [--png PATH]"""
+"""fabula curves SCORE [--cut NAME] [--json PATH] [--png PATH]
+fabula scope SCORE [--port 8796]"""
 from __future__ import annotations
 
 import argparse
@@ -35,6 +36,8 @@ def curves(args: argparse.Namespace) -> None:
             print(f"  {row.i:>2} {row.t0:>6.0f} {row.t1 - row.t0:>5.0f}  {s['suspense_rate']:>7.4f} {s['surprise']:>6.3f}"
                   f" {s['curiosity']:>6.3f} {s['irony']:>6.3f} {s['secret']:>6.3f} {s['dread']:>6.3f} {s['fortune']:>7.3f}  {row.text[:48]}")
         print("  " + "  ".join(f"{k}={v:.3f}" for k, v in r.summary().items()))
+        for sig, f in r.fits().items():
+            print(f"  fit {sig} to {r.cut.targets[sig].name}: r={f['r']:.2f} rmse={f['rmse']:.2f}")
         print()
     if args.json:
         Path(args.json).write_text(json.dumps([{
@@ -56,6 +59,10 @@ def main() -> None:
     c.add_argument("--json")
     c.add_argument("--png")
     c.set_defaults(fn=curves)
+    sc = sub.add_parser("scope", help="serve a live page of a score's curves")
+    sc.add_argument("score")
+    sc.add_argument("--port", type=int, default=8796)
+    sc.set_defaults(fn=lambda a: __import__("fabula.scope").scope.serve(Path(a.score), a.port))
     args = ap.parse_args()
     args.fn(args)
 

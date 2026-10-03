@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fabula scope</title>
+<style>
+:root {
+  --bg: #f7f6f2; --fg: #1d1c1a; --dim: #77736b; --rule: #d9d5cc; --band: #ece9e2;
+  --c0: #2463b5; --c1: #c2571a; --c2: #2f8a4a; --c3: #8a3fa8; --err: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #151514; --fg: #e8e5de; --dim: #8f8a80; --rule: #34322e; --band: #201f1d;
+    --c0: #6ea2ee; --c1: #ee8d55; --c2: #6cc285; --c3: #c58ae0; --err: #f2867e;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #151514; --fg: #e8e5de; --dim: #8f8a80; --rule: #34322e; --band: #201f1d;
+  --c0: #6ea2ee; --c1: #ee8d55; --c2: #6cc285; --c3: #c58ae0; --err: #f2867e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.4 ui-sans-serif, system-ui, sans-serif; }
+main { padding: 12px 16px 40px; max-width: 1400px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; margin-bottom: 6px; }
+h1 { font-size: 15px; margin: 0; font-weight: 600; }
+select { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--rule); padding: 2px 4px; }
+#status { color: var(--dim); }
+#legend span { margin-right: 14px; white-space: nowrap; }
+#legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 5px; }
+#readout { height: 4.6em; overflow: hidden; color: var(--dim); border-top: 1px solid var(--rule); padding-top: 4px; margin-top: 4px; }
+#readout b { color: var(--fg); font-weight: 600; }
+pre.err { color: var(--err); white-space: pre-wrap; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--dim); font-size: 10px; }
+svg .label { fill: var(--fg); font-size: 11px; }
+table { border-collapse: collapse; margin-top: 18px; font-variant-numeric: tabular-nums; }
+th, td { padding: 3px 10px 3px 0; text-align: right; border-bottom: 1px solid var(--rule); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--dim); font-weight: 500; }
+#flat { color: var(--dim); margin-top: 6px; }
+@media (max-width: 600px) { main { padding: 10px 16px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">Fabula scope</h1>
+    <select id="pick" aria-label="Score"></select>
+    <span id="status"></span>
+  </header>
+  <div id="legend"></div>
+  <div id="readout">Move over the plot to read values.</div>
+  <div id="plot"></div>
+  <div id="flat"></div>
+  <div id="table"></div>
+  <pre class="err" id="err"></pre>
+</main>
+<script>
+const LANES = [
+  ["suspense_rate", "suspense / s", "trace"], ["surprise", "surprise", "stem"],
+  ["curiosity", "curiosity", "step"], ["irony", "dramatic irony", "step"],
+  ["secret", "secrets kept", "step"], ["dread", "dread", "step"], ["hope", "hope", "step"],
+  ["fortune", "liked fortune", "step"],
+];
+const LEFT = 110, LANE_H = 64, GAP = 14, STRIP_H = 14;
+const params = new URLSearchParams(location.search);
+let score = params.get("score") || "", data = null, stampSeen = "";
+
+const color = i => `var(--c${i % 4})`;
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const fmt = v => Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3);
+const at = (cut, t) => {
+  const i = cut.shots.findIndex(s => t >= s.t0 && t < s.t1);
+  return i < 0 ? cut.shots.length - 1 : i;
+};
+
+async function poll() {
+  try {
+    const s = await (await fetch(`/stamp?score=${encodeURIComponent(score)}`)).text();
+    if (s !== stampSeen) { stampSeen = s; await load(); }
+  } catch (e) { document.getElementById("status").textContent = "server unreachable"; }
+  setTimeout(poll, 800);
+}
+
+async function load() {
+  data = await (await fetch(`/data?score=${encodeURIComponent(score)}`)).json();
+  score = data.score;
+  const pick = document.getElementById("pick");
+  pick.innerHTML = data.scores.map(s => `<option${s === score ? " selected" : ""}>${s}</option>`).join("");
+  document.getElementById("status").textContent = "updated " + new Date().toLocaleTimeString();
+  document.getElementById("err").textContent = data.error || "";
+  if (!data.error) draw();
+}
+
+document.getElementById("pick").onchange = e => {
+  score = e.target.value; stampSeen = "";
+  history.replaceState(null, "", `?score=${encodeURIComponent(score)}`);
+};
+
+function draw() {
+  const cuts = data.cuts;
+  document.getElementById("title").textContent = cuts[0].story;
+  document.getElementById("legend").innerHTML = cuts.map((c, i) =>
+    `<span><i style="background:${color(i)}"></i>${c.name} · ${c.runtime.toFixed(0)} s</span>`).join("");
+
+  const plot = document.getElementById("plot");
+  plot.innerHTML = "";
+  const W = plot.clientWidth, T = Math.max(...cuts.map(c => c.runtime));
+  const x = t => LEFT + (W - LEFT - 8) * t / T;
+
+  const lanes = LANES.filter(([k]) => cuts.some(c => c.signals[k].some(v => Math.abs(v) > 1e-9) || c.targets[k]));
+  const flat = LANES.filter(l => !lanes.includes(l)).map(l => l[1]);
+  const qids = [...new Set(cuts.flatMap(c => c.beliefs.flatMap(b => Object.keys(b))))];
+  const H = cuts.length * (STRIP_H + 3) + 10 + lanes.length * (LANE_H + GAP) + qids.length * (40 + GAP) + 24;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, plot);
+  let y = 0;
+
+  // Shot strips, one per cut.
+  cuts.forEach((c, ci) => {
+    el("text", { x: LEFT - 8, y: y + 11, "text-anchor": "end", class: "label" }, svg).textContent = c.name;
+    c.shots.forEach((s, i) => {
+      const r = el("rect", { x: x(s.t0), y, width: Math.max(1, x(s.t1) - x(s.t0) - 1), height: STRIP_H,
+        fill: color(ci), opacity: i % 2 ? 0.35 : 0.6 }, svg);
+      el("title", {}, r).textContent = `${i}: ${s.text}`;
+    });
+    y += STRIP_H + 3;
+  });
+  y += 10;
+
+  const lane = (label, lo, hi, h) => {
+    const top = y;
+    el("rect", { x: LEFT, y: top, width: W - LEFT - 8, height: h, fill: "var(--band)" }, svg);
+    el("text", { x: LEFT - 8, y: top + h / 2 + 4, "text-anchor": "end", class: "label" }, svg).textContent = label;
+    el("text", { x: LEFT - 8, y: top + 9, "text-anchor": "end" }, svg).textContent = fmt(hi);
+    el("text", { x: LEFT - 8, y: top + h, "text-anchor": "end" }, svg).textContent = fmt(lo);
+    const yy = v => top + h - (h * (v - lo)) / (hi - lo || 1);
+    if (lo < 0 && hi > 0) el("line", { x1: LEFT, x2: W - 8, y1: yy(0), y2: yy(0), stroke: "var(--rule)" }, svg);
+    y += h + GAP;
+    return yy;
+  };
+
+  for (const [key, label, kind] of lanes) {
+    const vals = cuts.flatMap(c => kind === "trace" ? c.suspense.map(p => p[1]) : c.signals[key]);
+    const lo = Math.min(0, ...vals), hi = Math.max(1e-9, ...vals);
+    const yy = lane(label, lo, hi, LANE_H);
+    cuts.forEach((c, ci) => {
+      let d = "";
+      if (kind === "trace") d = c.suspense.map(([t, v], i) => `${i ? "L" : "M"}${x(t)},${yy(v)}`).join("");
+      else if (kind === "step") c.shots.forEach((s, i) => {
+        const v = c.signals[key][i];
+        d += `${i ? "L" : "M"}${x(s.t0)},${yy(v)}L${x(s.t1)},${yy(v)}`;
+      });
+      else c.shots.forEach((s, i) => { d += `M${x(s.t0) + ci * 2},${yy(0)}V${yy(c.signals[key][i])}`; });
+      el("path", { d, fill: "none", stroke: color(ci), "stroke-width": kind === "stem" ? 2.5 : 1.6 }, svg);
+      const env = c.targets[key];
+      if (env) {
+        // Targets are shapes: stretch to this cut's own range of the signal.
+        const own = kind === "trace" ? c.suspense.map(p => p[1]) : c.signals[key];
+        const a = Math.min(...own), b = Math.max(...own);
+        const ea = Math.min(...env), eb = Math.max(...env);
+        const td = env.map((v, i) => `${i ? "L" : "M"}${x(c.runtime * i / (env.length - 1))},${yy(a + (b - a) * (v - ea) / (eb - ea || 1))}`).join("");
+        el("path", { d: td, fill: "none", stroke: color(ci), "stroke-width": 1.2, "stroke-dasharray": "4 3", opacity: 0.8 }, svg);
+      }
+    });
+  }
+
+  // Beliefs: the viewer's probability of the true outcome (or the first, if no truth).
+  for (const qid of qids) {
+    const q = cuts[0].questions.find(q => q.id === qid);
+    const target = q.truth || q.outcomes[0];
+    const yy = lane(`P(${qid}=${target})`, 0, 1, 40);
+    cuts.forEach((c, ci) => {
+      let d = "", pen = false;
+      c.shots.forEach((s, i) => {
+        const b = c.beliefs[i][qid];
+        if (!b) { pen = false; return; }
+        d += `${pen ? "L" : "M"}${x(s.t0)},${yy(b[target])}L${x(s.t1)},${yy(b[target])}`;
+        pen = true;
+      });
+      el("path", { d, fill: "none", stroke: color(ci), "stroke-width": 1.6 }, svg);
+    });
+  }
+
+  for (let t = 0; t <= T; t += T > 600 ? 60 : T > 120 ? 30 : 10)
+    el("text", { x: x(t), y: H - 6, "text-anchor": "middle" }, svg).textContent = `${t}s`;
+
+  const cursor = el("line", { y1: 0, y2: H - 18, stroke: "var(--dim)", "stroke-width": 1, opacity: 0 }, svg);
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect();
+    const px = (e.clientX - r.left) * W / r.width;
+    const t = (px - LEFT) / (W - LEFT - 8) * T;
+    if (t < 0 || t > T) return;
+    cursor.setAttribute("x1", px); cursor.setAttribute("x2", px); cursor.setAttribute("opacity", 0.6);
+    document.getElementById("readout").innerHTML = cuts.map((c, ci) => {
+      if (t > c.runtime) return "";
+      const i = at(c, t), sh = c.shots[i];
+      const vals = lanes.map(([k, l, kind]) => {
+        const v = kind === "trace" ? c.suspense[Math.min(c.suspense.length - 1, Math.round(t / c.runtime * (c.suspense.length - 1)))][1] : c.signals[k][i];
+        return `${l} ${fmt(v)}`;
+      }).join(" · ");
+      return `<div><b style="color:${color(ci)}">${c.name}</b> ${t.toFixed(0)}s shot ${i}: <b>${sh.text || "(hold)"}</b><br>${vals}</div>`;
+    }).join("");
+  };
+
+  document.getElementById("flat").textContent = flat.length ? "Flat in every cut: " + flat.join(", ") : "";
+
+  const keys = ["suspense_total", "surprise_peak", "surprise_total", "curiosity_mean", "irony_mean", "secret_mean", "dread_mean", "fortune_end"];
+  const fitKeys = [...new Set(cuts.flatMap(c => Object.keys(c.fits)))];
+  document.getElementById("table").innerHTML = `<table><tr><th>cut</th>${keys.map(k => `<th>${k}</th>`).join("")}${fitKeys.map(k => `<th>fit ${k} (r)</th>`).join("")}</tr>` +
+    cuts.map((c, ci) => `<tr><td style="color:${color(ci)}">${c.name}</td>${keys.map(k => `<td>${fmt(c.summary[k])}</td>`).join("")}${fitKeys.map(k => `<td>${c.fits[k] ? c.fits[k].r.toFixed(2) + " · " + c.target_names[k] : ""}</td>`).join("")}</tr>`).join("") + "</table>";
+}
+
+addEventListener("resize", () => data && !data.error && draw());
+poll();
+</script>
+</body>
+</html>

@@ -6,10 +6,21 @@ viewer model reads each cut and emits signals over screen time: suspense, surpri
 curiosity, dramatic irony, secrets, dread, hope and liked characters' fortune.
 
     uv run fabula curves scores/bomb.py --png runs/bomb.png
+    uv run fabula scope scores/vault.py      # live page on 127.0.0.1:8796, redraws on save
     uv run pytest -q
+
+On a server the scope runs as the user unit `fabula-scope` (started with systemd-run; not
+enabled at boot). From another machine: `ssh -N -L 18796:localhost:8796 <server>`, then localhost:18796.
 
 - `fabula/score.py`: Story, Character, Question, Event, Cut, Shot.
 - `fabula/reader.py`: the viewer model. Formulas and sources in `docs/SIGNALS.md`.
+- `fabula/patterns.py`: patterns that write runs of events into the fabula (try-fail,
+  ticking clock) or shots into a cut (kishōtenketsu). Cuts shoot events with `cut.show`.
+- Moves on a cut: `hold`, `hint` (a plant, if the question isn't raised yet), `mislead`,
+  `reveal`, `show`.
+- `fabula/env.py`: target envelopes (Reagan's six arcs, Freytag, or your own `Env`) and
+  shape fits; attach with `cut.target("fortune", REAGAN["icarus"])`.
+- `fabula/scope.py` + `scope.html`: the live scope.
 - `scores/`: score files. Every top-level Story's cuts are read.
 - `docs/PLAN.md`: milestones and open risks.
 

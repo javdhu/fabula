@@ -16,10 +16,15 @@ partial or indirect support; C = craft knowledge. Weights are untuned until M5.
 | suspense_efk | Σ_q P(answer arrives in shot) × (1 − Σ_o μ_o²) for open outcome questions | EFK, continuous-time hazard version | B |
 | suspense | same, weighted by concern | EFK + Zillmann 1996; Comisky & Bryant 1982 | B |
 | curiosity | Σ_q stakes × salience × H(μ)/log K for open mystery questions; salience halves every 90 s untouched | Loewenstein 1994, Psych Bulletin 116(1) | B |
-| irony | Σ over characters on screen, raised questions: how much closer the viewer is to the truth than the character | Gerrig 1993; Hitchcock/Truffaut 1966 | C→B |
-| secret | the reverse: a character on screen is closer to the truth | as above | C→B |
+| irony | Σ over characters on screen and raised questions: TV distance from the character's belief to the pooled belief (everything the viewer or the character has seen) | Gerrig 1993; Hitchcock/Truffaut 1966 | C→B |
+| secret | the reverse: TV distance from the viewer's belief to the pooled belief | as above | C→B |
 | dread / hope | Σ_q stakes × liking⁺ × E_μ[harm] / E_μ[gain] for liked characters | Zillmann's affective disposition theory | B |
 | fortune | liking-weighted expected fortune of liked characters (realized + open questions) | Reagan et al. 2016, EPJ Data Science 5:31 (arc shapes) | A (text arcs) |
+
+Observations are kept by source (event id, or the shot for viewer-only cues), so pooling a
+viewer and a character never counts a shared event twice. Viewer-only cues include red
+herrings: a character who voices one doesn't hold it as evidence, which overstates irony
+slightly until characters can share cues.
 
 Concern for a question: `stakes × (0.2 + Σ_c |liking_c| × fortune spread_c / 2)`.
 Liking moves toward the morality of each witnessed act at rate 0.35.

@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
+from .env import fit
 from .score import Character, Cut, Dist, Event, Question
 
 EPS = 1e-9
@@ -20,28 +21,40 @@ class Params:
     irony_unconcerned: float = 0.3  # weight of irony on questions that don't touch the character
 
 
+def _posterior(q: Question, aware: bool, liks) -> Dist:
+    base = q.prior if aware else q.naive
+    raw = dict(base)
+    for lik in liks:
+        for o in q.outcomes:
+            raw[o] *= lik[o]
+    total = sum(raw.values())
+    if total <= 0:
+        raise ValueError(f"{q.id}: evidence rules out every outcome")
+    return {o: v / total for o, v in raw.items()}
+
+
 class Mind:
-    """Beliefs of one agent: per question a base (naive until raised, then prior)
-    times the product of every likelihood seen."""
+    """Beliefs of one agent: per question a base (naive until raised, then prior) times
+    every likelihood seen. Observations are kept by source (event id or viewer cue) so two
+    minds can be pooled without counting a shared observation twice."""
 
     def __init__(self, questions: list[Question]):
         self.aware: set[Question] = set()
-        self.lik: dict[Question, Dist] = {q: {o: 1.0 for o in q.outcomes} for q in questions}
+        self.obs: dict[Question, dict[str, Dist]] = {q: {} for q in questions}
 
     def belief(self, q: Question) -> Dist:
-        base = q.prior if q in self.aware else q.naive
-        raw = {o: base[o] * self.lik[q][o] for o in q.outcomes}
-        total = sum(raw.values())
-        if total <= 0:
-            raise ValueError(f"{q.id}: evidence rules out every outcome")
-        return {o: v / total for o, v in raw.items()}
+        return _posterior(q, q in self.aware, self.obs[q].values())
+
+    def pooled(self, other: Mind, q: Question) -> Dist:
+        """What either mind would believe knowing everything both have seen."""
+        seen = {**self.obs[q], **other.obs[q]}
+        return _posterior(q, q in self.aware or q in other.aware, seen.values())
 
     def raise_(self, q: Question) -> None:
         self.aware.add(q)
 
-    def observe(self, q: Question, lik: Dist) -> None:
-        for o in q.outcomes:
-            self.lik[q][o] *= lik[o]
+    def observe(self, q: Question, lik: Dist, source: str) -> None:
+        self.obs[q][source] = lik
 
     def resolved(self, q: Question) -> bool:
         return max(self.belief(q).values()) > 1 - EPS
@@ -49,7 +62,7 @@ class Mind:
     def copy(self) -> Mind:
         m = Mind([])
         m.aware = set(self.aware)
-        m.lik = {q: dict(d) for q, d in self.lik.items()}
+        m.obs = {q: dict(d) for q, d in self.obs.items()}
         return m
 
 
@@ -112,6 +125,21 @@ class Reading:
     def series(self, name: str) -> list[float]:
         return [r.signals[name] for r in self.rows]
 
+    def value_at(self, name: str, t: float) -> float:
+        if name == "suspense_rate":
+            return self.suspense_at(t)
+        for r in self.rows:
+            if r.t0 <= t < r.t1:
+                return r.signals[name]
+        return self.rows[-1].signals[name] if self.rows else 0.0
+
+    def sample(self, name: str, n: int = 200) -> list[float]:
+        end = self.cut.runtime
+        return [self.value_at(name, end * i / (n - 1) * (1 - 1e-9)) for i in range(n)]
+
+    def fits(self) -> dict[str, dict[str, float]]:
+        return {sig: fit(env, self.sample(sig)) for sig, env in self.cut.targets.items()}
+
     def suspense_at(self, t: float, floor: float = Params.hazard_floor) -> float:
         """Instantaneous suspense rate: sum of hazard * concern * gini over open outcomes."""
         for r in self.rows:
@@ -146,7 +174,7 @@ def _character_minds(cut: Cut) -> dict[Event | None, dict[Character, Mind]]:
             for q in e.raises:
                 minds[c].raise_(q)
             for q, lik in e.evidence.items():
-                minds[c].observe(q, lik)
+                minds[c].observe(q, lik, e.id)
         snaps[e] = {c: m.copy() for c, m in minds.items()}
     return snaps
 
@@ -184,7 +212,7 @@ def read(cut: Cut, params: Params | None = None) -> Reading:
             for q in e.raises:
                 raise_(q)
             for q, lik in e.evidence.items():
-                viewer.observe(q, lik)
+                viewer.observe(q, lik, e.id)
                 touched[q] = t0
             for c, m in e.acts.items():
                 liking[c] += p.liking_rate * (m - liking[c])
@@ -195,7 +223,7 @@ def read(cut: Cut, params: Params | None = None) -> Reading:
         for q in shot.raises:
             raise_(q)
         for q, lik in shot.evidence.items():
-            viewer.observe(q, lik)
+            viewer.observe(q, lik, f"shot{i}")
             touched[q] = t0
         for q in shot.mentions:
             touched[q] = t0
@@ -243,20 +271,17 @@ def read(cut: Cut, params: Params | None = None) -> Reading:
         }
         fortune = sum(liked[c] * expected[c] for c in liked) / sum(liked.values()) if liked else 0.0
 
-        # Irony: the viewer is closer to the truth than a character on screen. Secret: the
-        # character is closer. Without a truth, any gap counts as irony.
+        # Irony: the viewer has seen evidence a character on screen hasn't (the distance from
+        # the character's belief to what they'd believe knowing what the viewer knows).
+        # Secret: the reverse. Only questions the viewer has raised are felt.
         irony = secret = 0.0
         minds = snaps[now]
         for c in present:
-            for q in viewer.aware:
+            for q in aware:
                 w = (1.0 if q.spread(c) > 0 else p.irony_unconcerned) * q.stakes
-                theirs = minds[c].belief(q)
-                if q.truth is None:
-                    irony += w * tv(after[q], theirs)
-                else:
-                    gap = after[q][q.truth] - theirs[q.truth]
-                    irony += w * max(gap, 0.0)
-                    secret += w * max(-gap, 0.0)
+                pool = viewer.pooled(minds[c], q)
+                irony += w * tv(minds[c].belief(q), pool)
+                secret += w * tv(after[q], pool)
 
         out.rows.append(Row(
             i, t0, t1, shot.text,
