@@ -52,3 +52,25 @@ composite (uncertainty, dread, music cue, relief) can be fitted on some works an
 others.
 
 ![Love Field calibration](love_field_calibration.png)
+
+## TRIPOD turning points, 2026-10-03
+
+`uv run python -m fabula.tripod run --films 20` then `report`. A Sonnet reader saw each
+synopsis one sentence at a time (702 calls: the 15 test films plus 5 training films) and
+rated the newest sentence for surprise, shift (changes what the story is about or what the
+protagonist must do) and suspense. It recognised 19 of the 20 films, so these are upper
+bounds.
+
+| rating | ROC AUC, TP vs other sentences | hit rate in the TP's usual window |
+|---|---|---|
+| shift | 0.625 | 0.20 |
+| surprise | 0.568 | 0.19 |
+| suspense | 0.540 | 0.19 |
+| position only (nearest usual TP position) | 0.540 | 0.10 |
+| random sentence in the window | 0.5 | 0.118 |
+
+100 TPs; 20 hits against about 12 expected at random is roughly 2.5 standard deviations.
+Verdict: per-sentence reader ratings carry a weak turning-point signal, and "shift" (a
+change of goal or situation) is the best of the three, ahead of surprise. Turning points
+are structural changes more than moments of surprise, which fits their definition. The
+fabula model has no "goal change" signal yet; that is the gap this points at.
